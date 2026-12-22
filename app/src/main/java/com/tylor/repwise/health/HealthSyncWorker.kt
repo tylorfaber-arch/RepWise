@@ -22,9 +22,16 @@ class HealthSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
                 .onFailure { failed = true; db.workouts().update(workout.copy(syncStatus = SyncStatus.FAILED)) }
         }
         for (entry in db.food().unsynced()) {
-            runCatching { hc.writeFood(entry) }
-                .onSuccess { db.food().update(entry.copy(syncStatus = SyncStatus.SYNCED)) }
-                .onFailure { failed = true; db.food().update(entry.copy(syncStatus = SyncStatus.FAILED)) }
+            // A background write must never overwrite a newer edit or revive a removed food.
+            runCatching {
+                if (entry.deleted || entry.planned) hc.deleteFood(entry.id) else hc.writeFood(entry)
+            }.onSuccess {
+                if (entry.deleted) db.food().purge(entry.id, entry.revision)
+                else db.food().markSync(entry.id, entry.revision, SyncStatus.SYNCED)
+            }.onFailure {
+                failed = true
+                db.food().markSync(entry.id, entry.revision, SyncStatus.FAILED)
+            }
         }
         for (w in db.weighIns().unsynced()) {
             runCatching { hc.writeWeight(w) }

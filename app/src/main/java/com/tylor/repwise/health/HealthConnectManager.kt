@@ -73,7 +73,8 @@ class HealthConnectManager(private val context: Context) {
     }
 
     suspend fun writeFood(entry: FoodEntry) {
-        val time = Instant.ofEpochMilli(entry.eatenAt)
+        // An edited time can be later today; keep the whole record in the past.
+        val time = minOf(Instant.ofEpochMilli(entry.eatenAt), Instant.now().minusSeconds(60))
         val offset = ZoneId.systemDefault().rules.getOffset(time)
         val record = NutritionRecord(
             startTime = time,
@@ -107,7 +108,6 @@ class HealthConnectManager(private val context: Context) {
     }
 
     suspend fun deleteFood(entryId: Long) {
-        if (!hasAllPermissions()) return
         client.deleteRecords(NutritionRecord::class, emptyList(), listOf("food-$entryId"))
     }
 

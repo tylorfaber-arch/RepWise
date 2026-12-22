@@ -13,8 +13,8 @@ android {
         applicationId = "com.tylor.repwise"
         minSdk = 28
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     // Shared debug key (checked in, not secret) so phone updates from CI and local builds install over each other.

@@ -1,6 +1,6 @@
 # RepWise
 
-A personal Android strength-training app with a calorie counter. It builds each workout around your most-recovered muscles, suggests weights for progressive overload, tracks a daily calorie budget, and writes workouts, food and weigh-ins to Health Connect.
+A personal Android calorie tracker and strength-training app. It builds each workout around your most-recovered muscles, suggests weights for progressive overload, tracks a daily calorie budget, and writes workouts, food and weigh-ins to Health Connect.
 
 ## Install on your phone (no cable)
 
@@ -10,11 +10,11 @@ A personal Android strength-training app with a calorie counter. It builds each 
 
 Updates install over the old version and keep your data, because every build is signed with the same key (`app/debug.keystore`).
 
-To build yourself: open the folder in Android Studio, or run `./gradlew :app:assembleRelease` (shrunk, about 3 MB).
+To build yourself: open the folder in Android Studio, or run `./gradlew :app:assembleRelease` (shrunk, about 33 MB, mostly the exercise videos).
 
 ## Food data
 
-- **Barcode**: tap Add food > Scan barcode. It uses Google's on-device scanner (no camera permission needed) and looks the code up in Open Food Facts (3M+ products, free, no key), then USDA FoodData Central branded foods (~400k US products) if Open Food Facts doesn't have it.
+- **Barcode**: tap + Add on a meal > Scan barcode. It uses Google's on-device scanner (no camera permission needed) and looks the code up in Open Food Facts (3M+ products, free, no key), then USDA FoodData Central branded foods (~400k US products) if Open Food Facts doesn't have it.
 - **Search**: searches USDA (including generic foods like "banana") and Open Food Facts together.
 - **Units**: serving, g, oz, lb, kg, ml, L, fl oz, cup, tbsp, tsp. Volumes convert at about 1 g per ml.
 - USDA works out of the box with a shared demo key that has a low rate limit. For your own limit, get a free key at https://api.data.gov/signup and paste it in **Me** > Profile.
@@ -24,7 +24,7 @@ To build yourself: open the folder in Android Studio, or run `./gradlew :app:ass
 | Module | What's in it |
 | --- | --- |
 | `core` | Plain Kotlin, no Android: exercise library, recovery model, workout generator, progression, calorie math. Unit-tested (`./gradlew :core:test`). |
-| `app` | Compose UI (Train, Food, Me tabs), Room database, Health Connect writes, WorkManager sync. |
+| `app` | Compose UI (Food, Train, Recipes, Me tabs), Room database, Health Connect writes, WorkManager sync. |
 
 ## What syncs to Health Connect
 
@@ -37,7 +37,23 @@ To build yourself: open the folder in Android Studio, or run `./gradlew :app:ass
 
 Weights lifted per set stay in RepWise; Health Connect has no field for them.
 
-## Known gaps in this first version
+## What's in the app
 
-- The generated plan and the in-progress workout are kept in memory, so they're lost if Android kills the app mid-workout.
-- Body weight, lifts and height show in lb/in or kg/cm (Me > Profile > Units); everything is stored metric.
+- **Food**: a diary by meal. Tap a food to edit its amount, nutrition, meal, day or time. Move, copy, reorder or delete one food or several, with undo. Rename meals and set each one's share of the daily budget.
+- **Train**: generated or hand-built workouts, offline video demos, a follow-along player with rest timer, and history.
+- **Recipes**: saved recipes and a shopping list you can check off and share.
+- **Me**: profile, weigh-ins, Health Connect, and an optional guided setup.
+
+## Exercise video credits
+
+Clips were re-encoded for offline playback and preview frames extracted from them. Per-exercise sources are in `app/src/main/assets/guides.json`.
+
+- CC0: [Workout Free Videos](https://github.com/namnq/workout-free-videos) by namnq
+- dip: Goulart · wger · CC BY-SA 4.0 ([source](https://wger.de/media/exercise-video/194/d039ec90-474d-47a9-a3ad-bf0b00828c82.MP4), [licence](https://creativecommons.org/licenses/by-sa/4.0/))
+- machine press: gustavo5 · wger · CC BY-SA 4.0 ([source](https://wger.de/media/exercise-video/379/8de493cd-9bed-4791-8260-1a11485452a0.mp4), [licence](https://creativecommons.org/licenses/by-sa/4.0/))
+- rdl: Goulart · wger · CC BY-SA 4.0 ([source](https://wger.de/media/exercise-video/507/d665fe2c-ffc7-4479-af26-39a579593fa2.mp4), [licence](https://creativecommons.org/licenses/by-sa/4.0/))
+- db rdl: Goulart · wger · CC BY-SA 4.0 ([source](https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4), [licence](https://creativecommons.org/licenses/by-sa/4.0/))
+- air squat: Danielflefil · CC BY-SA 4.0 ([source](https://commons.wikimedia.org/wiki/File:Bodyweight_Squats.gif), [licence](https://creativecommons.org/licenses/by-sa/4.0/))
+- pike push up: Danielflefil · CC BY-SA 4.0 ([source](https://commons.wikimedia.org/wiki/File:Pike_Push_Ups.gif), [licence](https://creativecommons.org/licenses/by-sa/4.0/))
+- hanging leg raise: FitnessScape · CC BY 3.0 ([source](https://commons.wikimedia.org/wiki/File:Leg_raises_-_exercise_demonstration_video.webm), [licence](https://creativecommons.org/licenses/by/3.0/))
+- Public domain excerpts from DVIDS (US Marine Corps; CPT Matthew Holfinger). No endorsement implied.

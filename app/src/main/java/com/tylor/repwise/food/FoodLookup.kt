@@ -109,7 +109,7 @@ class FoodLookup(private val usdaKey: () -> String) {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 10_000
         conn.readTimeout = 15_000
-        conn.setRequestProperty("User-Agent", "RepWise/0.2 (personal Android app)")
+        conn.setRequestProperty("User-Agent", "RepWise/0.5 (personal Android app)")
         try {
             if (conn.responseCode != 200) error("HTTP ${conn.responseCode}")
             return JSONObject(conn.inputStream.bufferedReader().use { it.readText() })

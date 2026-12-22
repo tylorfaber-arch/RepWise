@@ -1,0 +1,418 @@
+{
+  "bench_press": {
+    "cues": [
+      "Plant feet firmly and keep shoulder blades pinched to the bench",
+      "Lower the bar under control to the mid-chest",
+      "Press up smoothly without bouncing off the chest"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/barbell-bench-press.mp4"
+  },
+  "db_bench_press": {
+    "cues": [
+      "Press from mid-chest with wrists stacked over elbows",
+      "Keep shoulder blades pinned to the bench",
+      "Lower for two seconds, press without bouncing"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/dumbbell-bench-press.mp4"
+  },
+  "incline_db_press": {
+    "cues": [
+      "Lie back on an incline bench with feet planted and dumbbells pressed over the upper chest",
+      "Lower the dumbbells under control until the handles reach chest level",
+      "Drive the dumbbells back up smoothly by squeezing the upper chest"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/incline-dumbbell-bench-press.mp4"
+  },
+  "push_up": {
+    "cues": [
+      "Keep a straight line from head to heels with core braced",
+      "Lower the chest until elbows reach about 45 degrees from the torso",
+      "Push through the palms to full arm extension"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/push-up.mp4"
+  },
+  "cable_fly": {
+    "cues": [
+      "Set both pulleys high, grip the handles, and step forward into a split stance",
+      "Keep a slight bend in the elbows and open the arms wide to stretch the chest",
+      "Sweep the handles down and together in front of your belly button, squeezing the pecs"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/cable-crossovers-bent-over.mp4"
+  },
+  "pec_deck": {
+    "cues": [
+      "Adjust the seat so handles align with mid-chest",
+      "Keep a slight bend in the elbows as you bring the arms together",
+      "Squeeze the chest for a beat, then open back under control"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/pec-dec.mp4"
+  },
+  "deadlift": {
+    "cues": [
+      "Set feet hip-width with the bar over mid-foot and spine braced",
+      "Push the floor away while keeping the bar close to the shins",
+      "Lock out hips and knees together, then hinge back down under control"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/deadlifts.mp4"
+  },
+  "barbell_row": {
+    "cues": [
+      "Hinge to about 45 degrees, flat back",
+      "Row the bar to the belly button",
+      "Lower without losing the hinge"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/bent-over-row.mp4"
+  },
+  "db_row": {
+    "cues": [
+      "Brace one knee and the same-side hand firmly on a flat bench with back flat",
+      "Pull the dumbbell toward your hip by driving the elbow back and retracting the shoulder blade",
+      "Lower the dumbbell slowly under control, then repeat on the other side"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/tripod-dumbbell-row.mp4"
+  },
+  "pull_up": {
+    "cues": [
+      "Start from a dead hang",
+      "Pull the chest toward the bar",
+      "Lower all the way each rep"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/wide-grip-pull-up.mp4"
+  },
+  "lat_pulldown": {
+    "cues": [
+      "Grip just outside the shoulders",
+      "Pull the bar to the upper chest",
+      "Control the bar all the way up"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/lat-pull-down.mp4"
+  },
+  "seated_cable_row": {
+    "cues": [
+      "Sit tall with a slight knee bend",
+      "Pull the handle to the lower ribs",
+      "Let the shoulder blades reach forward on the return"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/seated-cable-row.mp4"
+  },
+  "overhead_press": {
+    "cues": [
+      "Brace abs and squeeze glutes before each rep",
+      "Press in a straight line past the face",
+      "Finish with biceps beside the ears"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/military-press.mp4"
+  },
+  "db_shoulder_press": {
+    "cues": [
+      "Sit upright against a 90-degree bench with dumbbells at shoulder height, palms forward",
+      "Press the dumbbells overhead smoothly until arms are extended",
+      "Lower under control until elbows reach about 90 degrees"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/seated-dumbbell-press.mp4"
+  },
+  "lateral_raise": {
+    "cues": [
+      "Soft bend in the elbows",
+      "Raise to shoulder height, lead with the elbows",
+      "Lower slowly, no swinging"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/dumbbell-lateral-raise.mp4"
+  },
+  "face_pull": {
+    "cues": [
+      "Take a split stance with arms extended and an overhand grip on the rope",
+      "Pull the rope toward your face while keeping elbows high",
+      "Pause with shoulder blades squeezed, then return slowly under control"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/cable-face-pull.mp4"
+  },
+  "barbell_curl": {
+    "cues": [
+      "Elbows stay pinned to the sides",
+      "Curl without leaning back",
+      "Lower all the way to full extension"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/standing-barbell-curl.mp4"
+  },
+  "db_curl": {
+    "cues": [
+      "Stand tall with dumbbells at your sides, palms facing up",
+      "Curl one dumbbell smoothly toward the shoulder while keeping the elbow still",
+      "Squeeze the bicep at the top, lower under control, and alternate arms"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/alternating-standing-dumbbell-curl.mp4"
+  },
+  "hammer_curl": {
+    "cues": [
+      "Hold dumbbells with a neutral grip, palms facing each other",
+      "Keep elbows tucked at your sides as you curl up",
+      "Lower under control to full arm extension"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/standing-hammer-curl.mp4"
+  },
+  "cable_curl": {
+    "cues": [
+      "Stand facing the low pulley with feet shoulder-width apart",
+      "Keep elbows tucked at your sides and curl smoothly toward the shoulders",
+      "Squeeze the biceps at the top, then lower slowly under constant tension"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/cable-curl.mp4"
+  },
+  "tricep_pushdown": {
+    "cues": [
+      "Pin the elbows close to your ribs and lean slightly forward at the hips",
+      "Press the V-bar down until the elbows are almost locked out",
+      "Control the return smoothly back to the starting angle"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/cable-tricep-extension-with-v-bar.mp4"
+  },
+  "skull_crusher": {
+    "cues": [
+      "Upper arms stay vertical",
+      "Lower the bar toward the forehead",
+      "Extend through the elbows only"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/ez-bar-skullcrusher.mp4"
+  },
+  "db_overhead_ext": {
+    "cues": [
+      "Cup the top plate of one dumbbell overhead with both hands",
+      "Keep upper arms vertical and elbows pointing forward",
+      "Lower behind the head for a full stretch, then extend cleanly"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/two-arm-dumbbell-extension.mp4"
+  },
+  "dip": {
+    "cues": [
+      "Support yourself on parallel bars.",
+      "Bend your elbows and lower with control.",
+      "Press the bars down to return to the start."
+    ],
+    "credit": "Goulart · wger · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/\nhttps://wger.de/media/exercise-video/194/d039ec90-474d-47a9-a3ad-bf0b00828c82.MP4\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "back_squat": {
+    "cues": [
+      "Brace before you descend",
+      "Knees track over the toes",
+      "Drive up through the whole foot"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/barbell-back-squat.mp4"
+  },
+  "goblet_squat": {
+    "cues": [
+      "Hold one dumbbell vertically against the chest with elbows tucked",
+      "Sit down between the hips with chest tall and knees tracking toes",
+      "Drive through the heels to stand back up smoothly"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/dumbbell-goblet-squat.mp4"
+  },
+  "leg_press": {
+    "cues": [
+      "Feet shoulder-width, mid platform",
+      "Lower until knees reach about 90 degrees",
+      "Do not lock the knees at the top"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/leg-press.mp4"
+  },
+  "leg_extension": {
+    "cues": [
+      "Align the knee joint with the machine pivot and pad above the ankles",
+      "Extend the legs smoothly and squeeze the quads at the top",
+      "Lower slowly without letting the weight stack slam"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/leg-extension.mp4"
+  },
+  "db_lunge": {
+    "cues": [
+      "Hold dumbbells at your sides and step forward into a long, controlled stride",
+      "Bend both knees together until the back knee lightly touches or nears the floor",
+      "Drive through the front foot to stand tall and step smoothly into the next leg"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/dumbbell-walking-lunge.mp4"
+  },
+  "leg_curl": {
+    "cues": [
+      "Lie face down with hips pressed into the pad and roller just above the heels",
+      "Curl the heels toward the glutes by squeezing the hamstrings",
+      "Lower slowly to full knee extension without lifting the hips"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/leg-curl.mp4"
+  },
+  "hip_thrust": {
+    "cues": [
+      "Upper back on the bench edge, bar over the hips",
+      "Drive through the heels to full hip extension",
+      "Chin tucked, ribs down at the top"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/barbell-hip-thrust.mp4"
+  },
+  "glute_bridge": {
+    "cues": [
+      "Lie on your back with knees bent and heels close to the glutes",
+      "Drive through the heels to lift hips into a straight line from knees to shoulders",
+      "Squeeze the glutes hard at the top without overarching the lower back"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/bodyweight-glute-bridge.mp4"
+  },
+  "standing_calf_raise": {
+    "cues": [
+      "Balls of the feet on the edge",
+      "Rise as high as possible",
+      "Lower into a full stretch"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/standing-machine-calf-raise.mp4"
+  },
+  "db_calf_raise": {
+    "cues": [
+      "Sit tall with a dumbbell resting upright on each knee",
+      "Push through the balls of the feet to raise the heels high",
+      "Lower slowly past neutral for a deep soleus stretch"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/seated-dumbbell-calf-raise.mp4"
+  },
+  "cable_crunch": {
+    "cues": [
+      "Kneel below a high pulley holding the rope beside your head",
+      "Keep hips still and curl your ribs down toward your pelvis",
+      "Exhale hard at the bottom, then return slowly with tension"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/cable-crunch.mp4"
+  },
+  "chin_up": {
+    "cues": [
+      "Grip the bar shoulder-width with palms facing you",
+      "Pull elbows down to bring your chin clearly over the bar",
+      "Lower all the way back to a controlled dead hang"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/chin-up.mp4"
+  },
+  "calf_raise": {
+    "cues": [
+      "Stand tall with balls of the feet on the floor or a step edge",
+      "Rise smoothly onto the toes and pause at peak contraction",
+      "Lower slowly until the heels reach a full stretch"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/bodyweight-standing-calf-raise.mp4"
+  },
+  "dead_bug": {
+    "cues": [
+      "Lie on your back with lower back pressed flat into the floor",
+      "Extend opposite arm and leg slowly while exhaling",
+      "Return to center with control and alternate sides"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/dead-bug.mp4"
+  },
+  "db_fly": {
+    "cues": [
+      "Lie flat with shoulder blades slightly retracted and dumbbells pressed above the chest",
+      "Keep a soft bend in the elbows as you lower the arms wide to chest level",
+      "Squeeze the pecs to sweep the dumbbells back up without clanking them together"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/dumbbell-flys.mp4"
+  },
+  "db_reverse_fly": {
+    "cues": [
+      "Hinge forward at the hips with a flat back and soft knees",
+      "Raise the dumbbells out to the sides leading with the elbows",
+      "Lower slowly without swinging the torso"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/bent-over-dumbbell-reverse-fly.mp4"
+  },
+  "split_squat": {
+    "cues": [
+      "Rest your back foot on a bench behind you, holding dumbbells at your sides",
+      "Lower straight down until the back knee approaches the floor beneath your hip",
+      "Drive through the front foot to stand tall without losing balance"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/bulgarian-split-squat.mp4"
+  },
+  "machine_row": {
+    "cues": [
+      "Adjust the seat so the chest pad supports the sternum comfortably",
+      "Pull the handles back by driving elbows past the ribs",
+      "Squeeze the shoulder blades together, then return smoothly to full reach"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/machine-row.mp4"
+  },
+  "front_squat": {
+    "cues": [
+      "Rest the bar across the front shoulders with elbows driven high",
+      "Squat straight down with torso upright until thighs pass parallel",
+      "Drive up through the full foot while keeping elbows lifted"
+    ],
+    "credit": "Workout Free Videos · namnq · CC0 1.0\nhttps://github.com/namnq/workout-free-videos/blob/main/media/video/front-squat.mp4"
+  },
+  "machine_press": {
+    "cues": [
+      "Adjust the seat so the handles line up with your chest.",
+      "Keep your back against the pad as you press forward.",
+      "Return the handles slowly."
+    ],
+    "credit": "gustavo5 · wger · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/\nhttps://wger.de/media/exercise-video/379/8de493cd-9bed-4791-8260-1a11485452a0.mp4\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "rdl": {
+    "cues": [
+      "Hold the bar near your thighs with knees slightly bent.",
+      "Send your hips back as the bar tracks down your legs.",
+      "Drive your hips forward to stand tall."
+    ],
+    "credit": "Goulart · wger · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/\nhttps://wger.de/media/exercise-video/507/d665fe2c-ffc7-4479-af26-39a579593fa2.mp4\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "db_rdl": {
+    "cues": [
+      "Hold the dumbbells close to your thighs.",
+      "Keep a soft bend in the knees and hinge at the hips.",
+      "Stand tall without leaning back."
+    ],
+    "credit": "Goulart · wger · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/\nhttps://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "air_squat": {
+    "cues": [
+      "Stand with your feet about shoulder width apart.",
+      "Bend your knees and hips together, keeping heels grounded.",
+      "Push through your feet to stand."
+    ],
+    "credit": "Danielflefil · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/\nhttps://commons.wikimedia.org/wiki/File:Bodyweight_Squats.gif\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "pike_push_up": {
+    "cues": [
+      "Start with hands planted and hips lifted high.",
+      "Bend your elbows to lower your head between your hands.",
+      "Press the floor away, keeping the hips high."
+    ],
+    "credit": "Danielflefil · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/\nhttps://commons.wikimedia.org/wiki/File:Pike_Push_Ups.gif\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "hanging_leg_raise": {
+    "cues": [
+      "Hang from a bar with a steady grip.",
+      "Lift your legs in front of you without swinging.",
+      "Lower slowly and settle before the next rep."
+    ],
+    "credit": "FitnessScape · CC BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\nhttps://commons.wikimedia.org/wiki/File:Leg_raises_-_exercise_demonstration_video.webm\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "plank": {
+    "cues": [
+      "Place elbows below shoulders and rest on your forearms.",
+      "Keep your hips in line with shoulders and heels.",
+      "Breathe steadily as you hold. Log seconds instead of reps."
+    ],
+    "credit": "CPT Matthew Holfinger · DVIDS · Public domain excerpt. No endorsement implied.\nhttps://www.dvidshub.net/video/640237/plank\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "reverse_lunge": {
+    "cues": [
+      "Step one foot back while keeping the front foot planted.",
+      "Bend both knees and lower the back knee toward the floor.",
+      "Push through the front foot to stand, then switch sides."
+    ],
+    "credit": "CPT Matthew Holfinger · DVIDS · Public domain excerpt. No endorsement implied.\nhttps://www.dvidshub.net/video/692857/reverse-lunge\nRe-encoded for offline playback. Preview frame extracted."
+  },
+  "crunch": {
+    "cues": [
+      "Lie on your back with knees bent and arms crossed.",
+      "Curl your shoulders toward your knees without pulling your neck.",
+      "Lower slowly. The clip shows a partner holding the feet."
+    ],
+    "credit": "US Marine Corps · DVIDS · Public domain excerpt. No endorsement implied.\nhttps://www.dvidshub.net/video/506426/properly-execute-marine-corps-crunches\nRe-encoded for offline playback. Preview frame extracted."
+  }
+}

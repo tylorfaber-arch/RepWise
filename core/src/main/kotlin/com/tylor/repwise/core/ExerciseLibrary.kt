@@ -44,6 +44,19 @@ object ExerciseLibrary {
         Exercise("plank", "Plank (reps = seconds)", CORE, emptyList(), BODYWEIGHT, false, SegmentKey.PLANK),
         Exercise("cable_crunch", "Cable Crunch", CORE, emptyList(), CABLE, false),
         Exercise("hanging_leg_raise", "Hanging Leg Raise", CORE, emptyList(), BODYWEIGHT, false),
+        Exercise("air_squat", "Bodyweight Squat", QUADS, listOf(GLUTES), BODYWEIGHT, true, SegmentKey.SQUAT),
+        Exercise("reverse_lunge", "Reverse Lunge", QUADS, listOf(GLUTES), BODYWEIGHT, true, SegmentKey.LUNGE),
+        Exercise("pike_push_up", "Pike Push-up", SHOULDERS, listOf(TRICEPS), BODYWEIGHT, true),
+        Exercise("chin_up", "Chin-up", BACK, listOf(BICEPS), BODYWEIGHT, true, SegmentKey.PULL_UP),
+        Exercise("calf_raise", "Bodyweight Calf Raise", CALVES, emptyList(), BODYWEIGHT, false),
+        Exercise("dead_bug", "Dead Bug", CORE, emptyList(), BODYWEIGHT, false),
+        Exercise("crunch", "Crunch", CORE, emptyList(), BODYWEIGHT, false),
+        Exercise("db_fly", "Dumbbell Fly", CHEST, emptyList(), DUMBBELL, false),
+        Exercise("db_reverse_fly", "Reverse Dumbbell Fly", SHOULDERS, listOf(BACK), DUMBBELL, false),
+        Exercise("split_squat", "Bulgarian Split Squat", QUADS, listOf(GLUTES), DUMBBELL, true),
+        Exercise("machine_row", "Machine Row", BACK, listOf(BICEPS), MACHINE, true),
+        Exercise("machine_press", "Machine Chest Press", CHEST, listOf(TRICEPS), MACHINE, true),
+        Exercise("front_squat", "Front Squat", QUADS, listOf(GLUTES), BARBELL, true, SegmentKey.SQUAT),
     )
 
     private val byId = all.associateBy { it.id }
