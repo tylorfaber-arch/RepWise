@@ -20,6 +20,7 @@ data class Profile(
     val goalWeightKg: Double = 80.0,
     @ColumnInfo(defaultValue = "IMPERIAL") val units: String = "IMPERIAL", // core.UnitSystem
     @ColumnInfo(defaultValue = "") val usdaApiKey: String = "",   // optional free key from api.data.gov
+    @ColumnInfo(defaultValue = "") val calorieApiKey: String = "", // calorieapi.com, adds restaurant food
     @ColumnInfo(defaultValue = "0") val trainingDays: Int = 0,
     @ColumnInfo(defaultValue = "4") val workingSets: Int = 4,
     @ColumnInfo(defaultValue = "6") val exerciseLimit: Int = 6,
@@ -170,7 +171,7 @@ interface WeighInDao {
     @Query("SELECT * FROM WeighIn WHERE syncStatus != 'SYNCED'") suspend fun unsynced(): List<WeighIn>
 }
 
-@Database(entities = [Profile::class, Workout::class, SetLog::class, FoodEntry::class, WeighIn::class, Recipe::class, Grocery::class, MealSlot::class, ExternalChoice::class], version = 6, autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)])
+@Database(entities = [Profile::class, Workout::class, SetLog::class, FoodEntry::class, WeighIn::class, Recipe::class, Grocery::class, MealSlot::class, ExternalChoice::class], version = 7, autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7)])
 abstract class RepWiseDatabase : RoomDatabase() {
     abstract fun kitchen(): KitchenDao
     abstract fun external(): ExternalDao

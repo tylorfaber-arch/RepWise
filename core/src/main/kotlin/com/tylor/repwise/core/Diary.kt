@@ -42,6 +42,9 @@ fun correctedQuery(query: String, names: List<String>): String {
     }
 }
 
+/** Source label of crowd-entered restaurant rows, which rank behind checked data. */
+const val CALORIE_UNVERIFIED = "Calorie API"
+
 /**
  * Keeps the foods that match the most words of [query], then puts plain ingredients first,
  * then generic foods ahead of branded products.
@@ -69,7 +72,10 @@ fun List<FoodNutrition>.rankedFor(query: String): List<FoodNutrition> {
     // Variants nobody means unless they say so.
     val unasked = listOf("substitute", "white").filter { it !in typed }
     return filter { missing[it] == best }.sortedWith(
-        compareBy({ tier(it) }, { f -> unasked.count { it in f.name.words() } }, { it.name.words().size }),
+        compareBy(
+            { tier(it) }, { f -> unasked.count { it in f.name.words() } },
+            { it.source == CALORIE_UNVERIFIED }, { it.name.words().size },
+        ),
     )
 }
 

@@ -146,6 +146,9 @@ private fun ProfileEditor(profile: Profile, onSave: (Profile) -> Unit) {
             OutlinedTextField(p.usdaApiKey, { p = p.copy(usdaApiKey = it.trim()) }, Modifier.fillMaxWidth(),
                 label = { Text("USDA API key (optional)") }, singleLine = true,
                 supportingText = { Text("Free at api.data.gov/signup. Without one, USDA lookups share a low rate limit.") })
+            OutlinedTextField(p.calorieApiKey, { p = p.copy(calorieApiKey = it.trim()) }, Modifier.fillMaxWidth(),
+                label = { Text("Calorie API key (restaurant food)") }, singleLine = true,
+                supportingText = { Text("From calorieapi.com. Powered by Food Database API.") })
             Button(onClick = { onSave(p) }, modifier = Modifier.fillMaxWidth(),
                 enabled = invalid.isEmpty() && p != profile) { Text(if (p == profile) "Saved" else "Save changes") }
         }

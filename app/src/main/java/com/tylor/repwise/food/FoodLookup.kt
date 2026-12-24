@@ -1,5 +1,6 @@
 package com.tylor.repwise.food
 
+import com.tylor.repwise.core.CALORIE_UNVERIFIED
 import com.tylor.repwise.core.FoodNutrition
 import com.tylor.repwise.core.correctedQuery
 import kotlinx.coroutines.Dispatchers
@@ -17,8 +18,9 @@ import java.net.URLEncoder
  *  - Open Food Facts: free, no key, ~3M+ products worldwide, strongest on packaged barcodes.
  *  - USDA FoodData Central: ~400k US branded foods (barcodes) plus generic foods like "banana".
  *    Works with the shared DEMO_KEY (low rate limit); a free personal key raises it.
+ *  - Calorie API (calorieapi.com): restaurant and chain food. Only used with the person's own key.
  */
-class FoodLookup(private val usdaKey: () -> String) {
+class FoodLookup(private val usdaKey: () -> String, private val calorieKey: () -> String = { "" }) {
 
     /** Barcode -> food. Tries Open Food Facts first, then USDA. Null when neither has it. */
     suspend fun byBarcode(code: String): FoodNutrition? = withContext(Dispatchers.IO) {
@@ -45,11 +47,14 @@ class FoodLookup(private val usdaKey: () -> String) {
                 corrected = correctedQuery(query, generic.map { it.name })
             }
             val branded = async { usda(corrected, BRANDED) }
+            val menu = calorieKey().takeIf { it.isNotBlank() }?.let { key -> async { runCatching { calorieSearch(corrected, key) } } }
             // A brand name can look like a typo, so Open Food Facts gets both spellings.
             val off = listOf(query, corrected).distinct().map { q -> async { runCatching { offSearch(q) } } }.map { it.await() }
-            val foods = (generic + branded.await() + off.flatMap { it.getOrDefault(emptyList()) })
+            val restaurant = menu?.await()
+            val foods = (generic + restaurant?.getOrNull().orEmpty() + branded.await() + off.flatMap { it.getOrDefault(emptyList()) })
                 .distinctBy { (it.name + it.brand).lowercase() }
-            val failed = listOfNotNull("USDA".takeIf { usdaFailed }, "Open Food Facts".takeIf { off.any { r -> r.isFailure } })
+            val failed = listOfNotNull("USDA".takeIf { usdaFailed }, "Open Food Facts".takeIf { off.any { r -> r.isFailure } },
+                "Calorie API (${restaurant?.exceptionOrNull()?.message})".takeIf { restaurant?.isFailure == true })
             Results(foods, corrected, failed.takeIf { it.isNotEmpty() }?.let { names ->
                 "${names.joinToString(" and ")} didn't answer, so results may be missing." +
                     if (usdaFailed && usdaKey() == DEMO_KEY) " A free USDA key (Me tab) avoids the shared limit." else ""
@@ -137,13 +142,47 @@ class FoodLookup(private val usdaKey: () -> String) {
         )
     }
 
+    // ---- Calorie API ----
+
+    private fun calorieSearch(q: String, key: String): List<FoodNutrition> {
+        val json = get("https://calorieapiadmin.com/api/v1/search/foods?q=${enc(q)}&limit=20&match_mode=all",
+            headers = mapOf("X-API-Key" to key))
+        val arr = json.optJSONArray("data") ?: return emptyList()
+        return (0 until arr.length()).map(arr::getJSONObject)
+            .sortedByDescending { it.optBoolean("is_verified") }
+            .mapNotNull(::calorieParse)
+    }
+
+    private fun calorieParse(f: JSONObject): FoodNutrition? {
+        val name = f.optString("name").trim().ifBlank { return null }
+        val kcal = f.optDouble("calories_100g").takeUnless { it.isNaN() } ?: return null
+        val portion = f.optJSONObject("default_portion")
+        val label = portion?.optString("label").orEmpty()
+        // A bare 100 g portion is only the reference amount, not a serving.
+        val grams = portion?.optDouble("grams")?.takeIf { !it.isNaN() && it > 0 && !(it == 100.0 && label.startsWith("100")) }
+        return FoodNutrition(
+            name = name,
+            // "Verified" turns up as a brand name on their curated rows.
+            brand = if (f.isNull("brand_name")) null else f.optString("brand_name")
+                .takeUnless { it.isBlank() || it.equals("Verified", true) || it.equals(name, true) },
+            kcalPer100g = kcal,
+            proteinPer100g = f.optDouble("protein_100g", 0.0),
+            carbsPer100g = f.optDouble("carbs_100g", 0.0),
+            fatPer100g = f.optDouble("fat_100g", 0.0),
+            servingGrams = grams,
+            servingLabel = label.takeIf { grams != null && it.isNotBlank() },
+            source = if (f.optBoolean("is_verified")) "Calorie API verified" else CALORIE_UNVERIFIED,
+        )
+    }
+
     // ---- HTTP ----
 
-    private fun get(url: String, body: JSONObject? = null): JSONObject {
+    private fun get(url: String, body: JSONObject? = null, headers: Map<String, String> = emptyMap()): JSONObject {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 10_000
         conn.readTimeout = 15_000
         conn.setRequestProperty("User-Agent", "RepWise/0.7 (personal Android app)")
+        headers.forEach { (name, value) -> conn.setRequestProperty(name, value) }
         if (body != null) {
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/json")

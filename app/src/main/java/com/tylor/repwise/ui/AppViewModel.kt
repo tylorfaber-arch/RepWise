@@ -301,7 +301,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun restoreIgnored() = viewModelScope.launch { db.external().restoreIgnored() }
 
-    private val lookup = FoodLookup { profile.value.usdaApiKey.ifBlank { FoodLookup.DEMO_KEY } }
+    private val lookup = FoodLookup({ profile.value.usdaApiKey.ifBlank { FoodLookup.DEMO_KEY } }, { profile.value.calorieApiKey })
 
     /** Barcode or text lookup state for the add-food sheet. */
     private val _lookupBusy = MutableStateFlow(false)

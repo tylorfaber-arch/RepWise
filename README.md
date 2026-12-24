@@ -6,6 +6,8 @@ Open this page on your phone, tap the link, then open the file to install. It al
 
 A personal Android calorie tracker and strength-training app. It builds each workout around your most-recovered muscles, suggests weights for progressive overload, tracks a daily calorie budget, and writes workouts, food and weigh-ins to Health Connect.
 
+Restaurant and chain food: create a key at calorieapi.com (free for non-commercial use, 1,000 searches a month) and paste it into the Me tab. Powered by Food Database API.
+
 ## Install on your phone (no cable)
 
 1. On the Pixel, open the repo's **Releases** page and tap **RepWise.apk** under "RepWise (latest build)". Every push to `main` rebuilds it.
