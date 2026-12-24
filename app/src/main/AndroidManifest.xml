@@ -10,9 +10,20 @@
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
 
+    <!-- Health Connect: read other apps' entries so duplicates can be flagged -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_NUTRITION" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+
     <!-- Needed on Android 13 and lower to find the Health Connect app -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- So entries from other apps can be shown with the app's name -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

@@ -24,7 +24,8 @@ class HealthSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
         for (entry in db.food().unsynced()) {
             // A background write must never overwrite a newer edit or revive a removed food.
             runCatching {
-                if (entry.deleted || entry.planned) hc.deleteFood(entry.id) else hc.writeFood(entry)
+                // Food copied from another app is already in Health Connect under that app.
+                if (entry.deleted || entry.planned || entry.externalId != null) hc.deleteFood(entry.id) else hc.writeFood(entry)
             }.onSuccess {
                 if (entry.deleted) db.food().purge(entry.id, entry.revision)
                 else db.food().markSync(entry.id, entry.revision, SyncStatus.SYNCED)

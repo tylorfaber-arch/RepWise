@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.time.format.DateTimeFormatter
 import com.tylor.repwise.core.FoodNutrition
 import com.tylor.repwise.core.FoodUnit
@@ -56,7 +57,6 @@ fun FoodScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
     val slots by vm.mealSlots.collectAsStateWithLifecycle()
     val day = days.find { it.selected }
     if (day == null) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
     val context = LocalContext.current
@@ -88,6 +88,14 @@ fun FoodScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
         tell(if (foods.size == 1) "${foods[0].name} removed" else "${foods.size} foods removed") { vm.restoreFoods(foods) }
     }
     BackHandler(picked != null) { picked = null }
+
+    val others by vm.external.collectAsStateWithLifecycle()
+    var reviewing by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        vm.refreshExternal()
+        onPauseOrDispose { }
+    }
+    val waiting = others.filter { it.record.at.onDay() == day.date }
 
     Box(modifier.fillMaxSize()) {
         Column {
@@ -139,6 +147,22 @@ fun FoodScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                             Metric("Exercise", "+${budget.exerciseKcal}")
                         }
                         day.sessions.forEach { Text("${it.title} · ${fmt(it.minutes)} min", style = MaterialTheme.typography.bodySmall) }
+                        day.otherSessions.forEach {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("${it.title} · ${fmt(it.minutes)} min", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                                TextButton({ vm.uncount(it.id) }) { Text("Remove", color = Lime) }
+                            }
+                        }
+                    }
+                }
+                if (waiting.isNotEmpty()) item {
+                    val flagged = waiting.count { it.duplicateOf != null }
+                    Panel {
+                        Text("${waiting.size} from other apps", style = MaterialTheme.typography.titleMedium)
+                        Text(if (flagged == 0) "Not counted until you choose."
+                            else "$flagged possible duplicate${if (flagged == 1) "" else "s"}. Not counted until you choose.",
+                            color = if (flagged == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                        FilledTonalButton({ reviewing = true }, Modifier.fillMaxWidth()) { Text("Review") }
                     }
                 }
                 item {
@@ -161,10 +185,6 @@ fun FoodScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                             log = { foods -> vm.writeFoods(foods.map { it.copy(planned = false) }) },
                             saveRecipe = { recipe = "${slot.label} · ${day.date.format(DateTimeFormatter.ofPattern("MMM d"))}" to entries })
                     }
-                }
-                if (food.isNotEmpty()) item {
-                    Text("Tap a food to edit it. Press and hold to select several.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }
             picked?.let {
@@ -210,6 +230,7 @@ fun FoodScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
     recipe?.let { (name, entries) ->
         SaveMealRecipe(entries, name, { recipe = null }) { vm.saveRecipe(it); recipe = null; tell("Saved to Recipes") }
     }
+    if (reviewing) ExternalReview(vm) { reviewing = false }
     if (settings) MealSettings(slots, day.budget.budgetKcal, { settings = false }) { vm.saveSlots(it); settings = false }
     addingTo?.let { meal ->
         val close = { addingTo = null; vm.clearLookup() }
@@ -392,7 +413,8 @@ private fun AddFoodDialog(
                         Spacer(Modifier.width(8.dp))
                         Text("Scan barcode")
                     }
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    // Space is always reserved so results don't jump when the bar appears.
+                    Box(Modifier.fillMaxWidth().height(4.dp)) { if (busy) LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
                 key(section) {

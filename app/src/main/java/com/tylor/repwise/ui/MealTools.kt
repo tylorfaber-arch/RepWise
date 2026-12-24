@@ -106,8 +106,7 @@ internal fun MealSettings(slots: List<MealSlot>, budget: Int, close: () -> Unit,
         draft.map { it.label.trim().lowercase() }.distinct().size == draft.size
     Editor("Meal settings", if (allocated == 100) "Save meals" else "$allocated% allocated · use 100%", valid, close,
         { save(draft.map { it.copy(label = it.label.trim()) }) }) {
-        Text("Choose the meals you use and divide your daily calories. Hidden meals still appear on days with entries.")
-        Meter("Daily budget", "$allocated% of $budget cal", allocated / 100f)
+                Meter("Daily budget", "$allocated% of $budget cal", allocated / 100f)
         draft.forEachIndexed { i, slot ->
             fun update(next: MealSlot) { draft = draft.toMutableList().apply { set(i, next) } }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

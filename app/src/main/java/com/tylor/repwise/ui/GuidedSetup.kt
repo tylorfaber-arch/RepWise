@@ -415,7 +415,6 @@ private fun TargetStep(p: Profile, change: (Profile) -> Unit, validate: (String,
         Panel {
             Text("Maintain ${fmt(Units.weightToDisplay(p.weightKg, us))} ${Units.weightLabel(us)}",
                 style = MaterialTheme.typography.titleMedium)
-            Text("Your current weight is your target. No extra entry needed.")
         }
     } else {
         Panel {

@@ -8,6 +8,11 @@ import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.NutritionRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import java.time.Duration
+import kotlin.reflect.KClass
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
@@ -22,6 +27,20 @@ import com.tylor.repwise.data.Workout
 import java.time.Instant
 import java.time.ZoneId
 
+/** Something another app recorded. */
+sealed interface ExternalRecord {
+    val id: String
+    val app: String
+    val at: Long
+
+    data class Food(override val id: String, override val app: String, override val at: Long, val name: String,
+        val kcal: Double, val protein: Double, val carbs: Double, val fat: Double, val meal: String) : ExternalRecord
+    data class Session(override val id: String, override val app: String, override val at: Long,
+        val end: Long, val title: String, val kcal: Double?) : ExternalRecord
+    data class Weight(override val id: String, override val app: String, override val at: Long,
+        val kg: Double) : ExternalRecord
+}
+
 class HealthConnectManager(private val context: Context) {
 
     val permissions = setOf(
@@ -30,6 +49,68 @@ class HealthConnectManager(private val context: Context) {
         HealthPermission.getWritePermission(NutritionRecord::class),
         HealthPermission.getWritePermission(WeightRecord::class),
     )
+
+    /** Asked for separately: writing keeps working if the user declines to share other apps' data. */
+    val readPermissions = setOf(
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+        HealthPermission.getReadPermission(NutritionRecord::class),
+        HealthPermission.getReadPermission(WeightRecord::class),
+    )
+
+    suspend fun canReadAny(): Boolean =
+        isAvailable() && client.permissionController.getGrantedPermissions().any { it in readPermissions }
+
+    /** The last [days] of food, workouts and weigh-ins that other apps put in Health Connect. */
+    suspend fun readOthers(days: Long = 30): List<ExternalRecord> {
+        if (!isAvailable()) return emptyList()
+        val granted = client.permissionController.getGrantedPermissions()
+        val now = Instant.now()
+        val range = TimeRangeFilter.between(now.minus(Duration.ofDays(days)), now.plus(Duration.ofDays(1)))
+        suspend fun <T : Record> read(type: KClass<T>): List<T> {
+            if (HealthPermission.getReadPermission(type) !in granted) return emptyList()
+            val all = mutableListOf<T>()
+            var page: String? = null
+            do {
+                val response = client.readRecords(ReadRecordsRequest(type, range, pageToken = page))
+                all += response.records
+                page = response.pageToken
+            } while (page != null)
+            return all.filter { it.metadata.dataOrigin.packageName != context.packageName }
+        }
+
+        val food = read(NutritionRecord::class).mapNotNull { r ->
+            val kcal = r.energy?.inKilocalories ?: return@mapNotNull null
+            ExternalRecord.Food(r.metadata.id, appName(r), r.startTime.toEpochMilli(), r.name ?: "Food",
+                kcal, r.protein?.inGrams ?: 0.0, r.totalCarbohydrate?.inGrams ?: 0.0, r.totalFat?.inGrams ?: 0.0,
+                when (r.mealType) {
+                    MealType.MEAL_TYPE_BREAKFAST -> "BREAKFAST"
+                    MealType.MEAL_TYPE_LUNCH -> "LUNCH"
+                    MealType.MEAL_TYPE_DINNER -> "DINNER"
+                    else -> "SNACK"
+                })
+        }
+        val burned = read(ActiveCaloriesBurnedRecord::class)
+        val workouts = read(ExerciseSessionRecord::class).map { r ->
+            // Only the same app's calories inside the session; null when it recorded none.
+            val kcal = burned.filter {
+                it.metadata.dataOrigin == r.metadata.dataOrigin && it.startTime >= r.startTime && it.endTime <= r.endTime
+            }.takeIf { it.isNotEmpty() }?.sumOf { it.energy.inKilocalories }
+            ExternalRecord.Session(r.metadata.id, appName(r), r.startTime.toEpochMilli(),
+                r.endTime.toEpochMilli(), r.title ?: "Workout", kcal)
+        }
+        val weights = read(WeightRecord::class).map {
+            ExternalRecord.Weight(it.metadata.id, appName(it), it.time.toEpochMilli(), it.weight.inKilograms)
+        }
+        return (food + workouts + weights).sortedByDescending { it.at }
+    }
+
+    private fun appName(record: Record): String {
+        val id = record.metadata.dataOrigin.packageName
+        return runCatching {
+            context.packageManager.run { getApplicationLabel(getApplicationInfo(id, 0)).toString() }
+        }.getOrDefault(id)
+    }
 
     fun isAvailable(): Boolean =
         HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE

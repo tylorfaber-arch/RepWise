@@ -3,6 +3,7 @@ package com.tylor.repwise.ui
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,7 +58,6 @@ fun KitchenScreen(vm: AppViewModel, modifier: Modifier) {
                     item {
                         Hero {
                             Text(if (recipes.isEmpty()) "Save your first recipe" else "Your cookbook", style = MaterialTheme.typography.titleLarge)
-                            Text("Keep ingredients and steps together. Shop the full recipe or log a serving.", color = Mist)
                             HeroButton("New recipe") { editing = 0L }
                         }
                     }
@@ -102,7 +102,7 @@ fun KitchenScreen(vm: AppViewModel, modifier: Modifier) {
                     }
                     items(groceries, key = { it.id }) { item ->
                         Card(Modifier.fillMaxWidth()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.clickable { vm.toggle(item) }, verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(item.checked, { vm.toggle(item) })
                                 Text(item.label, Modifier.weight(1f), textDecoration = if (item.checked) androidx.compose.ui.text.style.TextDecoration.LineThrough else null)
                                 TextButton({ searching = item }) { Text("Shop") }
@@ -116,7 +116,6 @@ fun KitchenScreen(vm: AppViewModel, modifier: Modifier) {
                     item {
                         Panel {
                             Text("Shop with ACME", style = MaterialTheme.typography.titleMedium)
-                            Text("Have a recipe link? Import it in ACME’s recipe book to shop the ingredients.")
                             TextButton({ open("https://www.acmemarkets.com/personal-digital-shoppable-recipe-book.html") }) { Text("Open ACME recipe book") }
                         }
                     }
@@ -185,7 +184,6 @@ private fun RecipeEditor(r: Recipe, close: () -> Unit, save: (Recipe) -> Unit) {
             OutlinedTextField(steps, { steps = it }, label = { Text("Instructions") }, minLines = 2)
             OutlinedTextField(servings, { servings = it }, label = { Text("Servings per batch") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             Text("Per serving · optional", style = MaterialTheme.typography.titleMedium)
-            Text("Enter calories to log this recipe in your diary.")
             OutlinedTextField(kcal, { kcal = it }, label = { Text("Calories") }, keyboardOptions = decimal)
             OutlinedTextField(protein, { protein = it }, label = { Text("Protein (g)") }, keyboardOptions = decimal)
             OutlinedTextField(carbs, { carbs = it }, label = { Text("Carbs (g)") }, keyboardOptions = decimal)

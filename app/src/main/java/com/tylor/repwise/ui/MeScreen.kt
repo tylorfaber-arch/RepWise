@@ -1,5 +1,6 @@
 package com.tylor.repwise.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
@@ -24,7 +25,17 @@ fun MeScreen(vm: AppViewModel, modifier: Modifier = Modifier, showSetup: () -> U
 
     var hcGranted by remember { mutableStateOf(false) }
     val hcAvailable = remember { vm.healthConnect.isAvailable() }
-    LaunchedEffect(Unit) { hcGranted = vm.healthConnect.hasAllPermissions() }
+    var canRead by remember { mutableStateOf(false) }
+    var reviewing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        hcGranted = vm.healthConnect.hasAllPermissions()
+        canRead = vm.healthConnect.canReadAny()
+    }
+    val reader = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        canRead = granted.any { it in vm.healthConnect.readPermissions }
+        if (canRead) reviewing = true
+    }
+    if (reviewing) ExternalReview(vm) { reviewing = false }
     val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         hcGranted = granted.containsAll(vm.healthConnect.permissions)
         if (hcGranted) vm.syncNow()
@@ -83,8 +94,13 @@ fun MeScreen(vm: AppViewModel, modifier: Modifier = Modifier, showSetup: () -> U
                 Text("Health Connect", style = MaterialTheme.typography.titleMedium)
                 when {
                     !hcAvailable -> Text("Health Connect isn't available on this phone.")
-                    hcGranted -> { Text("Connected. Workouts, food and weight sync automatically."); OutlinedButton(onClick = { vm.syncNow() }) { Text("Sync now") } }
+                    hcGranted -> { Text("Connected"); OutlinedButton(onClick = { vm.syncNow() }) { Text("Sync now") } }
                     else -> Button(onClick = { launcher.launch(vm.healthConnect.permissions) }) { Text("Connect Health Connect") }
+                }
+                if (hcAvailable) {
+                    HorizontalDivider()
+                    OutlinedButton({ if (canRead) reviewing = true else reader.launch(vm.healthConnect.readPermissions) },
+                        Modifier.fillMaxWidth()) { Text(if (canRead) "Review other apps' entries" else "Allow reading other apps") }
                 }
             }
         }

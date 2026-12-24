@@ -7,6 +7,7 @@ import com.tylor.repwise.RepWiseApp
 import com.tylor.repwise.core.*
 import com.tylor.repwise.data.*
 import com.tylor.repwise.food.FoodLookup
+import com.tylor.repwise.health.ExternalRecord
 import com.tylor.repwise.health.HealthSyncWorker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -180,13 +181,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val days = (6L downTo 0L).map { end.minusDays(it) }
             val from = days.first().dayRange(zone).first
             val to = end.dayRange(zone).last
-            combine(profile, db.food().observeBetween(from, to), finishedWorkouts) { p, entries, workouts ->
+            combine(profile, db.food().observeBetween(from, to), finishedWorkouts, db.external().choices()) { p, entries, workouts, choices ->
                 days.map { date ->
                     val range = date.dayRange(zone)
                     val meals = entries.filter { it.eatenAt in range }
                     val sessions = workouts.filter { it.startedAt in range }
-                    val exercise = sessions.sumOf { Calories.workoutKcal(p.weightKg, it.minutes) }
-                    DiaryDay(date, meals, sessions, DayBudget(p.targets().kcal, meals.filterNot { it.planned }.sumOf { it.kcal }, exercise), date == selected)
+                    val others = choices.filter { !it.ignored && it.at in range }
+                    val exercise = sessions.sumOf { Calories.workoutKcal(p.weightKg, it.minutes) } + others.sumOf { it.kcal }
+                    DiaryDay(date, meals, sessions, DayBudget(p.targets().kcal, meals.filterNot { it.planned }.sumOf { it.kcal }, exercise), date == selected, others)
                 }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -209,7 +211,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun writeFoods(entries: List<FoodEntry>, copy: Boolean = false) = viewModelScope.launch {
         val now = System.currentTimeMillis()
         val rows = entries.map { entry ->
-            entry.copy(id = if (copy) 0 else entry.id, syncStatus = SyncStatus.PENDING,
+            entry.copy(id = if (copy) 0 else entry.id, externalId = if (copy) null else entry.externalId, syncStatus = SyncStatus.PENDING,
                 revision = maxOf(now, entry.revision + 1), sortOrder = if (copy) 0 else entry.sortOrder)
         }
         if (copy) db.food().insertAll(rows) else db.food().updateAll(rows)
@@ -230,6 +232,74 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         })
         HealthSyncWorker.enqueue(getApplication())
     }
+
+    // ---- Other apps' entries in Health Connect ----
+
+    private val _external = MutableStateFlow<List<ExternalRecord>>(emptyList())
+    private val _externalError = MutableStateFlow<String?>(null)
+    val externalError: StateFlow<String?> = _externalError
+
+    fun refreshExternal() = viewModelScope.launch {
+        runCatching { healthConnect.readOthers() }
+            .onSuccess { _external.value = it; _externalError.value = null }
+            .onFailure { _externalError.value = "Couldn't read Health Connect. ${it.message.orEmpty()}" }
+    }
+
+    /** Undecided records, each with the RepWise entry it appears to repeat. */
+    val external: StateFlow<List<ExternalItem>> = combine(_external, db.food().observeAll(), finishedWorkouts,
+        db.weighIns().observeAll(), db.external().choices()) { records, foods, workouts, weights, choices ->
+        val zone = ZoneId.systemDefault()
+        val decided = (choices.map { it.id } + foods.filterNot { it.deleted }.mapNotNull { it.externalId } +
+            weights.mapNotNull { it.externalId }).toSet()
+        val mine = foods.filterNot { it.deleted || it.planned }
+        records.filter { it.id !in decided }.map { record ->
+            ExternalItem(record, when (record) {
+                is ExternalRecord.Food -> {
+                    val theirs = Duplicates.Meal(record.name, record.kcal.roundToInt(), record.at, record.meal)
+                    mine.find { Duplicates.sameFood(theirs, Duplicates.Meal(it.name, it.kcal, it.eatenAt, it.meal), zone) }
+                        ?.let { "${it.name}, ${it.kcal} cal" }
+                }
+                is ExternalRecord.Session ->
+                    workouts.find { Duplicates.sameWorkout(record.at, record.end, it.startedAt, it.endedAt ?: it.startedAt) }?.title
+                        ?: choices.find { !it.ignored && it.minutes > 0 &&
+                            Duplicates.sameWorkout(record.at, record.end, it.at, it.at + (it.minutes * 60_000).toLong()) }?.title
+                is ExternalRecord.Weight ->
+                    if (weights.any { Duplicates.sameWeighIn(record.kg, record.at, it.weightKg, it.measuredAt, zone) })
+                        "your weigh-in that day" else null
+            })
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun count(record: ExternalRecord) = viewModelScope.launch {
+        when (record) {
+            is ExternalRecord.Food -> db.food().insert(FoodEntry(
+                name = record.name.take(80), kcal = record.kcal.roundToInt(), exactKcal = record.kcal,
+                proteinG = record.protein, carbsG = record.carbs, fatG = record.fat, meal = record.meal,
+                eatenAt = record.at, revision = System.currentTimeMillis(), syncStatus = SyncStatus.SYNCED,
+                externalId = record.id,
+            ))
+            is ExternalRecord.Session -> {
+                val minutes = (record.end - record.at) / 60_000.0
+                db.external().save(listOf(ExternalChoice(record.id, false, record.at,
+                    record.kcal?.roundToInt() ?: Calories.workoutKcal(profile.value.weightKg, minutes),
+                    "${record.title} (${record.app})", minutes)))
+            }
+            is ExternalRecord.Weight -> {
+                val newest = db.weighIns().observeAll().first().firstOrNull()?.measuredAt ?: 0
+                db.weighIns().insert(WeighIn(weightKg = record.kg, measuredAt = record.at,
+                    syncStatus = SyncStatus.SYNCED, externalId = record.id))
+                if (record.at > newest) db.profiles().save(profile.value.copy(weightKg = record.kg))
+            }
+        }
+    }
+
+    fun ignore(records: List<ExternalRecord>) = viewModelScope.launch {
+        db.external().save(records.map { ExternalChoice(it.id, true) })
+    }
+
+    fun uncount(id: String) = viewModelScope.launch { db.external().remove(id) }
+
+    fun restoreIgnored() = viewModelScope.launch { db.external().restoreIgnored() }
 
     private val lookup = FoodLookup { profile.value.usdaApiKey.ifBlank { FoodLookup.DEMO_KEY } }
 
@@ -306,7 +376,10 @@ fun Profile.targets(): Macros = Calories.dailyTarget(
     Sex.valueOf(sex), weightKg, heightCm, age, ActivityLevel.valueOf(activity), WeightGoal.valueOf(weightGoal)
 )
 
-data class DiaryDay(val date: LocalDate, val food: List<FoodEntry>, val sessions: List<Workout>, val budget: DayBudget, val selected: Boolean)
+data class ExternalItem(val record: ExternalRecord, val duplicateOf: String?)
+
+data class DiaryDay(val date: LocalDate, val food: List<FoodEntry>, val sessions: List<Workout>, val budget: DayBudget, val selected: Boolean,
+    val otherSessions: List<ExternalChoice>)
 val Workout.minutes: Double get() = ((endedAt ?: startedAt) - startedAt) / 60_000.0
 
 fun Profile.availableExercises() = ExerciseLibrary.all.filter { it.availableWith(equipmentSet(), floorOnly) }

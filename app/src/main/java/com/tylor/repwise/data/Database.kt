@@ -33,6 +33,7 @@ data class WeighIn(
     val weightKg: Double,
     val measuredAt: Long,
     val syncStatus: SyncStatus = SyncStatus.PENDING,
+    val externalId: String? = null,            // Health Connect record this was copied from
 )
 
 @Entity
@@ -78,8 +79,28 @@ data class FoodEntry(
     @ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
     @ColumnInfo(defaultValue = "0") val revision: Long = 0,
     @ColumnInfo(defaultValue = "0") val sortOrder: Long = 0,
+    val externalId: String? = null,            // Health Connect record this was copied from
     val syncStatus: SyncStatus = SyncStatus.PENDING,
 )
+
+/** What the user decided about another app's record when nothing else remembers it. */
+@Entity
+data class ExternalChoice(
+    @PrimaryKey val id: String,
+    val ignored: Boolean,
+    val at: Long = 0,                          // counted workouts keep their time and calories
+    val kcal: Int = 0,
+    val title: String = "",
+    val minutes: Double = 0.0,
+)
+
+@Dao
+interface ExternalDao {
+    @Query("SELECT * FROM ExternalChoice") fun choices(): Flow<List<ExternalChoice>>
+    @Upsert suspend fun save(choices: List<ExternalChoice>)
+    @Query("DELETE FROM ExternalChoice WHERE id = :id") suspend fun remove(id: String)
+    @Query("DELETE FROM ExternalChoice WHERE ignored = 1") suspend fun restoreIgnored()
+}
 
 @Dao
 interface ProfileDao {
@@ -137,6 +158,7 @@ interface FoodDao {
     /** Recent distinct foods, newest first, for one-tap re-logging. */
     @Query("SELECT * FROM FoodEntry WHERE id IN (SELECT MAX(id) FROM FoodEntry WHERE deleted = 0 GROUP BY name) ORDER BY eatenAt DESC LIMIT 20")
     fun observeRecentFoods(): Flow<List<FoodEntry>>
+    @Query("SELECT * FROM FoodEntry") fun observeAll(): Flow<List<FoodEntry>>
     @Query("SELECT * FROM FoodEntry WHERE syncStatus != 'SYNCED'") suspend fun unsynced(): List<FoodEntry>
 }
 
@@ -148,9 +170,10 @@ interface WeighInDao {
     @Query("SELECT * FROM WeighIn WHERE syncStatus != 'SYNCED'") suspend fun unsynced(): List<WeighIn>
 }
 
-@Database(entities = [Profile::class, Workout::class, SetLog::class, FoodEntry::class, WeighIn::class, Recipe::class, Grocery::class, MealSlot::class], version = 5, autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)])
+@Database(entities = [Profile::class, Workout::class, SetLog::class, FoodEntry::class, WeighIn::class, Recipe::class, Grocery::class, MealSlot::class, ExternalChoice::class], version = 6, autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)])
 abstract class RepWiseDatabase : RoomDatabase() {
     abstract fun kitchen(): KitchenDao
+    abstract fun external(): ExternalDao
     abstract fun profiles(): ProfileDao
     abstract fun workouts(): WorkoutDao
     abstract fun food(): FoodDao

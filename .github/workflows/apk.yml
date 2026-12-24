@@ -25,6 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk RepWise.apk
+          version=$(jq -r '.elements[0].versionCode' app/build/outputs/apk/release/output-metadata.json)
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest RepWise.apk --title "RepWise (latest build)" \
-            --notes "Built from ${GITHUB_SHA::7}. On your phone, tap RepWise.apk to download, then open it to install."
+            --notes "Built from ${GITHUB_SHA::7}. versionCode=${version}. On your phone, tap RepWise.apk to download, then open it to install."
