@@ -12,6 +12,18 @@ class DiaryTest {
         val options = listOf(branded, raw.copy(name = "Bananas, dehydrated"), raw)
         assertEquals(raw, options.rankedFor("Banana").first())
     }
+    @Test fun misspelledDishFindsTheDish() {
+        val omelet = FoodNutrition("Egg omelet or scrambled egg, with cheese", kcalPer100g = 190.0)
+        val substitute = omelet.copy(name = "Egg substitute, omelet, with cheese")
+        val spread = FoodNutrition("Cheese spread, cream cheese base", kcalPer100g = 290.0)
+        val query = correctedQuery("cheese omlete", listOf(substitute.name, omelet.name))
+        assertEquals("cheese omelet", query)
+        assertEquals(listOf(omelet, substitute), listOf(spread, substitute, omelet).rankedFor(query))
+    }
+    @Test fun britishAndAmericanSpellingsBothMatch() {
+        val branded = FoodNutrition("Cheese Omelette", brand = "Brand", kcalPer100g = 200.0)
+        assertEquals(listOf(branded), listOf(branded).rankedFor("cheese omelet"))
+    }
     @Test fun exerciseIdsAreUnique() {
         assertEquals(ExerciseLibrary.all.size, ExerciseLibrary.all.distinctBy { it.id }.size)
     }

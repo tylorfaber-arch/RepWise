@@ -12,20 +12,65 @@ fun String.quantity(): Double? = trim().replace(',', '.').toDoubleOrNull()
 fun String.ingredientLines(): List<String> =
     lineSequence().map { it.trim().removePrefix("•").trim() }.filter { it.isNotEmpty() }.toList()
 
-// Prefer a matching generic ingredient over products that only share its name.
+private fun String.words(): List<String> = lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
+private fun editDistance(a: String, b: String): Int {
+    var row = IntArray(b.length + 1) { it }
+    for (i in 1..a.length) {
+        val next = IntArray(b.length + 1).also { it[0] = i }
+        for (j in 1..b.length) {
+            next[j] = minOf(next[j - 1] + 1, row[j] + 1, row[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+        }
+        row = next
+    }
+    return row[b.length]
+}
+
+/** How many letters of a word may be wrong and still count: short words are too easy to confuse. */
+private fun slack(word: String) = when { word.length < 4 -> 0; word.length < 6 -> 1; else -> 2 }
+
+private fun sameWord(typed: String, found: String) =
+    found.startsWith(typed.removeSuffix("s")) || editDistance(typed, found) <= slack(typed)
+
+/** Fixes misspelled words using the words that actually occur in [names]. */
+fun correctedQuery(query: String, names: List<String>): String {
+    val known = names.flatMap { it.words() }.groupingBy { it }.eachCount()
+    return query.words().joinToString(" ") { word ->
+        if (known.keys.any { it.startsWith(word.removeSuffix("s")) }) word
+        else known.entries.filter { editDistance(word, it.key) <= slack(word) }
+            .minWithOrNull(compareBy({ editDistance(word, it.key) }, { -it.value }))?.key ?: word
+    }
+}
+
+/**
+ * Keeps the foods that match the most words of [query], then puts plain ingredients first,
+ * then generic foods ahead of branded products.
+ */
 fun List<FoodNutrition>.rankedFor(query: String): List<FoodNutrition> {
+    val typed = query.words()
     val term = query.trim().lowercase().removeSuffix("s")
-    return sortedBy { food ->
+    val missing = associateWith { food ->
+        val words = (food.name + " " + food.brand.orEmpty()).words()
+        typed.count { t -> words.none { sameWord(t, it) } }
+    }
+    val best = missing.values.minOrNull() ?: return emptyList()
+    fun tier(food: FoodNutrition): Int {
         val name = food.name.lowercase()
         val ingredient = name.substringBefore(',').trim().removeSuffix("s")
-        when {
+        return when {
             ingredient == term && food.brand.isNullOrBlank() && (',' !in name || name.endsWith(", raw")) -> 0
             ingredient == term && food.brand.isNullOrBlank() -> 1
             ingredient == term -> 2
-            name.startsWith(term) -> 3
-            else -> 4
+            food.brand.isNullOrBlank() -> 3
+            name.startsWith(term) -> 4
+            else -> 5
         }
     }
+    // Variants nobody means unless they say so.
+    val unasked = listOf("substitute", "white").filter { it !in typed }
+    return filter { missing[it] == best }.sortedWith(
+        compareBy({ tier(it) }, { f -> unasked.count { it in f.name.words() } }, { it.name.words().size }),
+    )
 }
 
 // Keep the local clock time when an entry crosses a DST boundary.

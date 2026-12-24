@@ -330,8 +330,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun searchFood(query: String) = runLookup {
         if (query.isBlank()) { _lookupBusy.value = false; _searchResults.value = emptyList(); return@runLookup }
         _lookupBusy.value = true; _lookupMessage.value = null
-        _searchResults.value = lookup.search(query.trim()).rankedFor(query)
-        if (_searchResults.value.isEmpty()) _lookupMessage.value = "Nothing found (check your connection)."
+        val found = lookup.search(query.trim())
+        _searchResults.value = found.foods.rankedFor(found.query)
+        _lookupMessage.value = found.warning ?: "Nothing found.".takeIf { _searchResults.value.isEmpty() }
         _lookupBusy.value = false
     }
 

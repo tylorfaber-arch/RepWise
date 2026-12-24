@@ -2,7 +2,7 @@
 
 ## [⬇ Download RepWise for Android](https://github.com/tylorfaber-arch/RepWise/releases/download/latest/RepWise.apk)
 
-Open this page on your phone, tap the link, then open the file to install. It always gets the newest build. From then on the app tells you when there is an update (it compares `versionCode` in `app/build.gradle.kts`, so raise it for every release).
+Open this page on your phone, tap the link, then open the file to install. It always gets the newest build. From then on the app offers each update when you open it and installs it itself, after you confirm (it compares `versionCode` in `app/build.gradle.kts`, so raise it for every release).
 
 A personal Android calorie tracker and strength-training app. It builds each workout around your most-recovered muscles, suggests weights for progressive overload, tracks a daily calorie budget, and writes workouts, food and weigh-ins to Health Connect.
 
